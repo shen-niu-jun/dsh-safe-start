@@ -1,0 +1,41 @@
+# dsh-safe-start: cordis.patch.yml safety example (the user patch layer)
+#
+# Semantics (from the dsh-base bundle patch):
+#   - The top level is a YAML ARRAY of patch entries.
+#   - `- insert:` inserts NEW rows (each row: id + name + config + disabled).
+#   - `- id: <row-id>` with `config:` OVERRIDES that row's ENTIRE config
+#     (it does NOT merge; the last writer wins per row).
+#   - Disabling a row is done with the `disabled:` key. A row's `config:`
+#     cannot disable it.
+#   - `!!js` expressions are allowed (e.g. `!!js dshHomePath('storages', ...)`
+#     or `!!js process.env.X`). Beginners: avoid !!js unless you know why.
+#
+# Safety rules:
+#   - Back up this file before editing; always run `--dump-config` after.
+#   - Change ONE plugin/skin at a time; multiple rows competing for the same
+#     service or slot (ctx.bash, same tool id, same slot) break startup.
+#   - Skins are mutually exclusive: activate exactly ONE skin row at a time
+#     (see example 4). Overlapping skins override each other (XP wins).
+
+# Example 1: insert a new plugin row (replace with your real id/name).
+- insert:
+    - id: my-plugin
+      name: '@scope/my-plugin'
+
+# Example 2: override an existing row's config. NOTE: the whole `config` is
+# replaced, so restate every key the row needs.
+# - id: session-query-sqlite
+#   config:
+#     path: !!js dshHomePath('storages', 'session-search.sqlite')
+#     openAt: first-search
+
+# Example 3: disable a row. A row's config cannot disable it; use `disabled`.
+# - id: session-telemetry-otel
+#   disabled: true
+
+# Example 4: skin mutual exclusion - keep exactly one skin row active and
+# disable the rest. Multiple active skins overwrite each other (last one
+# wins) and can corrupt the UI slot. Respect the user's skin preference and
+# confirm before changing it.
+# - id: dsh-skins-xp
+#   disabled: true

@@ -1,0 +1,59 @@
+# dsh-safe-start: pnpm-workspace.yaml safety template
+#
+# Purpose: even if pnpm MUST be run on this machine (e.g. local plugin-repo
+# development), block the two most common ways DSH setups break:
+#   1) untrusted postinstall scripts (cloudflared etc. hang or download
+#      binaries over a broken network);
+#   2) freshly published packages rejected by the minimumReleaseAge policy.
+#
+# NOTE: the recommended DSH flow is "manual copy + write-tool manifest edit"
+# (see the dsh-plugin-install skill). Running `pnpm install` inside the DSH
+# profile dir is forbidden because it rebuilds node_modules and breaks
+# node-pty. This file is for environments where pnpm is unavoidable.
+
+packages:
+  - "profiles/*"
+
+# ---------------------------------------------------------------------------
+# Build-script allowlist (pnpm 10+ top-level key; pnpm 9 uses
+# `pnpm.onlyBuiltDependencies`). Everything NOT listed here is denied build
+# scripts by default, which stops postinstall surprises. Packages that ship
+# prebuilt native binaries and need their postinstall to run MUST be listed.
+# ---------------------------------------------------------------------------
+onlyBuiltDependencies:
+  - node-pty
+  - esbuild
+  - rollup
+  - "@parcel/watcher"
+
+# pnpm 9 alternative (pick ONE style, do not enable both):
+# pnpm:
+#   onlyBuiltDependencies:
+#     - node-pty
+#     - esbuild
+#   # allowBuilds is the "why this is allowed" map form (pnpm 9.15+)
+#   allowBuilds:
+#     node-pty: needed by dsh-better-sidebar at runtime
+
+# ---------------------------------------------------------------------------
+# Release-age policy (pnpm 11+). pnpm 11 refuses packages published less than
+# N days ago, which can reject freshly released DSH plugins.
+# Option A (simplest, personal machines only): disable it entirely.
+# ---------------------------------------------------------------------------
+minimumReleaseAge: 0
+# Option B (keep the guard, exempt DSH-related scopes):
+# minimumReleaseAgeExclude:
+#   - "@deepseek-ai/*"
+#   - "@linxin666/*"
+# Option C (exact-version exemption):
+# minimumReleaseAgeExcludeVersions:
+#   - "@deepseek-ai/dsh-web-fetch-http@0.0.1-rc.5"
+# Key names vary across pnpm releases; check `pnpm config` docs for the
+# exact keys of the pnpm version you run.
+
+# ---------------------------------------------------------------------------
+# Peer dependencies: never auto-install peers. A missing peer must be
+# confirmed present in node_modules manually (avoids silent extra installs
+# and ERESOLVE surprises).
+# ---------------------------------------------------------------------------
+autoInstallPeers: false
