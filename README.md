@@ -209,16 +209,6 @@ dsh-safe-start/
 
 ---
 
-## 八、路线图
-
-- Phase 1：仓库骨架——Skill + 模板 + 脚本 + 一键安装（已完成）
-- Phase 2：Skill 内容打磨 + 新手 agent 自助闭环——新增 dsh-beginner-self-config（新手自配置总纲）、dsh-plugin-dev（安全开发）、healthcheck（一键四层体检）、watchdog `-AutoRollback`（连崩自动回滚）、跨 Windows 环境优化（node/npm/registry、磁盘空间守卫、PS5.1/7 差异、执行策略、NTFS、Defender 隔离），五个 skill 互相引用并统一"先备份→改→验证→自检"闭环（已完成）
-- Phase 3：性能验证实验（第一轮已完成，详见 `docs/EXPERIMENT-REPORT.md`）——受控假场景 16/16 无差异（简单任务模型基础纪律已足够）；真实插件场景 8/8 零事故（备份→三查→手动复制→dump-config 验证全流程被自发采用）；实验抓到 3 个真实坑已回写 skill（`$HOME` 只读变量、npm.ps1 shim、漏打包表述过时）；"skill 隔离 + 危险诱惑"的严格对照留待续篇
-- Phase 4：GitHub 开源发布（打 `dsh-plugin` topic，收录进 Oh-My-DSH 等目录）
-- Phase 5：进阶插件（配置体检面板、自动快照回滚、危险操作拦截）
-
----
-
 ## 许可证
 
 MIT License（见 [LICENSE](LICENSE)）。
